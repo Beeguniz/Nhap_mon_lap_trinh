@@ -1,10 +1,10 @@
 #include <iostream>
-#include <vector>
 #include <string>
 #include <iomanip>
-#include <limits>
 
 using namespace std;
+
+const int MAX_PHONG = 100; // So luong phong toi da trong mang
 
 // Cau truc luu tru thong tin mot phong khach san
 struct Phong {
@@ -17,13 +17,13 @@ struct Phong {
 // Ham xoa bo nho dem ban phim khi nhap sai hoac truoc getline
 void xoaBoNhoDem() {
     cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.ignore(1000, '\n');
 }
 
 // Ham kiem tra ma phong da ton tai trong danh sach hay chua
-bool tonTaiMaPhong(const vector<Phong>& ds, const string& ma) {
-    for (const auto& p : ds) {
-        if (p.maPhong == ma) {
+bool tonTaiMaPhong(Phong ds[], int n, string ma) {
+    for (int i = 0; i < n; i++) {
+        if (ds[i].maPhong == ma) {
             return true;
         }
     }
@@ -41,16 +41,28 @@ void inTieuDeBang() {
 }
 
 // Ham in thong tin 1 phong theo dang bang
-void inMotPhong(const Phong& p) {
+void inMotPhong(Phong p) {
+    string tinhTrang;
+    if (p.dangDuocThue == true) {
+        tinhTrang = "Dang duoc thue";
+    } else {
+        tinhTrang = "Dang trong";
+    }
+
     cout << left
          << setw(12) << p.maPhong
          << setw(16) << p.loaiPhong
          << setw(18) << fixed << setprecision(0) << p.giaThue
-         << setw(18) << (p.dangDuocThue ? "Dang duoc thue" : "Dang trong") << '\n';
+         << setw(18) << tinhTrang << '\n';
 }
 
 // 1. Chuc nang them phong moi
-void themPhong(vector<Phong>& ds) {
+void themPhong(Phong ds[], int& n) {
+    if (n >= MAX_PHONG) {
+        cout << "\nDanh sach phong da day (toi da " << MAX_PHONG << " phong)!\n";
+        return;
+    }
+
     Phong p;
     cout << "\n--- THEM PHONG MOI ---\n";
 
@@ -60,7 +72,7 @@ void themPhong(vector<Phong>& ds) {
         getline(cin, p.maPhong);
         if (p.maPhong.empty()) {
             cout << "Loi: Ma phong khong duoc de trong!\n";
-        } else if (tonTaiMaPhong(ds, p.maPhong)) {
+        } else if (tonTaiMaPhong(ds, n, p.maPhong)) {
             cout << "Loi: Ma phong da ton tai! Vui long nhap ma khac.\n";
         } else {
             break;
@@ -101,27 +113,28 @@ void themPhong(vector<Phong>& ds) {
         xoaBoNhoDem();
     }
 
-    ds.push_back(p);
+    ds[n] = p; // Luu phong moi vao vi tri cuoi mang
+    n++;       // Tang so luong phong hien co len 1
     cout << "=> Them phong thanh cong!\n";
 }
 
 // 2. Chuc nang hien thi tat ca phong
-void hienThiTatCa(const vector<Phong>& ds) {
+void hienThiTatCa(Phong ds[], int n) {
     cout << "\n--- DANH SACH PHONG KHACH SAN ---\n";
-    if (ds.empty()) {
+    if (n == 0) {
         cout << "Danh sach phong hien dang trong.\n";
         return;
     }
     inTieuDeBang();
-    for (const auto& p : ds) {
-        inMotPhong(p);
+    for (int i = 0; i < n; i++) {
+        inMotPhong(ds[i]);
     }
 }
 
 // 3. Chuc nang tim kiem phong theo ma phong
-void timKiemTheoMa(const vector<Phong>& ds) {
+void timKiemTheoMa(Phong ds[], int n) {
     cout << "\n--- TIM KIEM PHONG ---\n";
-    if (ds.empty()) {
+    if (n == 0) {
         cout << "Danh sach phong hien dang trong.\n";
         return;
     }
@@ -130,11 +143,11 @@ void timKiemTheoMa(const vector<Phong>& ds) {
     cout << "Nhap ma phong can tim: ";
     getline(cin, ma);
 
-    for (const auto& p : ds) {
-        if (p.maPhong == ma) {
+    for (int i = 0; i < n; i++) {
+        if (ds[i].maPhong == ma) {
             cout << "Tim thay phong:\n";
             inTieuDeBang();
-            inMotPhong(p);
+            inMotPhong(ds[i]);
             return;
         }
     }
@@ -142,53 +155,54 @@ void timKiemTheoMa(const vector<Phong>& ds) {
 }
 
 // 4. Chuc nang hien thi phong co gia thue cao nhat
-void hienThiGiaCaoNhat(const vector<Phong>& ds) {
+void hienThiGiaCaoNhat(Phong ds[], int n) {
     cout << "\n--- PHONG CO GIA THUE CAO NHAT ---\n";
-    if (ds.empty()) {
+    if (n == 0) {
         cout << "Danh sach phong hien dang trong.\n";
         return;
     }
 
     double maxGia = ds[0].giaThue;
-    for (const auto& p : ds) {
-        if (p.giaThue > maxGia) {
-            maxGia = p.giaThue;
+    for (int i = 1; i < n; i++) {
+        if (ds[i].giaThue > maxGia) {
+            maxGia = ds[i].giaThue;
         }
     }
 
     inTieuDeBang();
-    for (const auto& p : ds) {
-        if (p.giaThue == maxGia) {
-            inMotPhong(p);
+    for (int i = 0; i < n; i++) {
+        if (ds[i].giaThue == maxGia) {
+            inMotPhong(ds[i]);
         }
     }
 }
 
 // 5. Chuc nang hien thi phong co gia thue thap nhat
-void hienThiGiaThapNhat(const vector<Phong>& ds) {
+void hienThiGiaThapNhat(Phong ds[], int n) {
     cout << "\n--- PHONG CO GIA THUE THAP NHAT ---\n";
-    if (ds.empty()) {
+    if (n == 0) {
         cout << "Danh sach phong hien dang trong.\n";
         return;
     }
 
     double minGia = ds[0].giaThue;
-    for (const auto& p : ds) {
-        if (p.giaThue < minGia) {
-            minGia = p.giaThue;
+    for (int i = 1; i < n; i++) {
+        if (ds[i].giaThue < minGia) {
+            minGia = ds[i].giaThue;
         }
     }
 
     inTieuDeBang();
-    for (const auto& p : ds) {
-        if (p.giaThue == minGia) {
-            inMotPhong(p);
+    for (int i = 0; i < n; i++) {
+        if (ds[i].giaThue == minGia) {
+            inMotPhong(ds[i]);
         }
     }
 }
 
 int main() {
-    vector<Phong> danhSachPhong;
+    Phong danhSachPhong[MAX_PHONG]; // Mang tinh luu toi da 100 phong
+    int soLuong = 0;                // Bien dem so phong hien co
     int luaChon;
 
     do {
@@ -212,19 +226,19 @@ int main() {
 
         switch (luaChon) {
             case 1:
-                themPhong(danhSachPhong);
+                themPhong(danhSachPhong, soLuong);
                 break;
             case 2:
-                hienThiTatCa(danhSachPhong);
+                hienThiTatCa(danhSachPhong, soLuong);
                 break;
             case 3:
-                timKiemTheoMa(danhSachPhong);
+                timKiemTheoMa(danhSachPhong, soLuong);
                 break;
             case 4:
-                hienThiGiaCaoNhat(danhSachPhong);
+                hienThiGiaCaoNhat(danhSachPhong, soLuong);
                 break;
             case 5:
-                hienThiGiaThapNhat(danhSachPhong);
+                hienThiGiaThapNhat(danhSachPhong, soLuong);
                 break;
             case 0:
                 cout << "Da thoat chuong trinh. Tam biet!\n";

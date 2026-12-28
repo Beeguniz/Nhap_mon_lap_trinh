@@ -9,46 +9,114 @@ g++ -std=c++20 -Wall -Wextra main.cpp -o main.exe
 
 ---
 
-## 2. Giải thích chi tiết từng phần code (`main.cpp`)
+## 2. Giải thích chi tiết từng dòng code (`main.cpp`)
 
-### 2.1. Khai báo thư viện (Dòng 1 - 7)
-- `#include <iostream>`: Dùng cho nhập/xuất dữ liệu (`cin`, `cout`).
-- `#include <vector>`: Dùng mảng động `vector<Phong>` để lưu danh sách phòng linh hoạt, không giới hạn số lượng cố định.
-- `#include <string>`: Dùng kiểu chuỗi `string` cho mã phòng, loại phòng.
-- `#include <iomanip>`: Dùng `setw`, `left`, `fixed`, `setprecision` để căn lề bảng hiển thị đẹp mắt.
-- `#include <limits>`: Dùng `numeric_limits<streamsize>::max()` để xóa sạch bộ nhớ đệm bàn phím khi nhập sai.
+### 2.1. Khai báo thư viện & hằng số
+```cpp
+#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+const int MAX_PHONG = 100;
+```
+- `#include <iostream>`: Nạp thư viện nhập/xuất chuẩn để dùng `cin` (nhập từ bàn phím) và `cout` (in ra màn hình).
+- `#include <string>`: Nạp thư viện chuỗi để dùng kiểu dữ liệu `string` (lưu chữ như `"P101"`, `"VIP"`).
+- `#include <iomanip>`: Nạp thư viện định dạng xuất để dùng `setw`, `left`, `fixed`, `setprecision` giúp kẻ bảng thẳng hàng.
+- `using namespace std;`: Giúp viết ngắn gọn `cout`, `cin`, `string` thay vì phải viết `std::cout`, `std::cin`, `std::string`.
+- `const int MAX_PHONG = 100;`: Khai báo hằng số (`const` = không thể thay đổi giá trị) quy định mảng chứa tối đa 100 phòng.
 
-### 2.2. Cấu trúc dữ liệu `struct Phong` (Dòng 10 - 15)
-- `maPhong` (`string`): Mã định danh duy nhất của phòng (ví dụ: `P101`).
-- `loaiPhong` (`string`): Loại phòng (`Don`, `Doi`, `VIP`...).
-- `giaThue` (`double`): Giá thuê mỗi đêm (VND).
-- `dangDuocThue` (`bool`): Tình trạng phòng (`true` = Đang được thuê, `false` = Đang trống).
+### 2.2. Cấu trúc dữ liệu `struct Phong`
+```cpp
+struct Phong {
+    string maPhong;
+    string loaiPhong;
+    double giaThue;
+    bool dangDuocThue;
+};
+```
+- `struct Phong { ... };`: Tạo một kiểu dữ liệu mới tên là `Phong` để gom 4 thông tin của một phòng lại thành 1 biến duy nhất. (Lưu ý dấu `;` bắt buộc ở cuối `}`).
+- `string maPhong;`: Lưu mã phòng (chuỗi ký tự, ví dụ `"P101"`).
+- `string loaiPhong;`: Lưu loại phòng (`"Don"`, `"Doi"`, `"VIP"`).
+- `double giaThue;`: Lưu giá thuê mỗi đêm (kiểu số thực `double` để chứa số tiền lớn).
+- `bool dangDuocThue;`: Kiểu đúng/sai (`true` = đang được thuê, `false` = đang trống).
 
-### 2.3. Các hàm hỗ trợ (Dòng 18 - 50)
-- `xoaBoNhoDem()`: Đặt lại trạng thái lỗi của `cin` (`cin.clear()`) và bỏ qua các ký tự thừa còn sót lại trên dòng nhập (`cin.ignore(...)`), giúp tránh trôi lệnh `getline` hoặc lặp vô hạn khi nhập sai kiểu dữ liệu.
-- `tonTaiMaPhong(ds, ma)`: Duyệt danh sách `ds` để kiểm tra `ma` đã có chưa, trả về `true` nếu trùng.
-- `inTieuDeBang()` & `inMotPhong(p)`: Dùng `setw` căn cột cố định để in danh sách phòng thẳng hàng, dễ đọc.
+### 2.3. Hàm xóa bộ nhớ đệm `xoaBoNhoDem()`
+```cpp
+void xoaBoNhoDem() {
+    cin.clear();
+    cin.ignore(1000, '\n');
+}
+```
+- `void`: Hàm không trả về giá trị nào.
+- `cin.clear();`: Nếu người dùng nhập chữ vào chỗ đòi nhập số, `cin` sẽ bị "lỗi" và khóa lại. Lệnh này xóa trạng thái lỗi để `cin` hoạt động bình thường trở lại.
+- `cin.ignore(1000, '\n');`: Bỏ qua tối đa 1000 ký tự thừa còn sót lại trên dòng nhập cho đến khi gặp phím Enter (`'\n'`), tránh lỗi trôi lệnh `getline` ở phía sau.
 
-### 2.4. Các chức năng chính
-1. `themPhong(ds)` (Dòng 53 - 103):
-   - Nhập mã phòng (kiểm tra không rỗng và không trùng).
-   - Nhập loại phòng (kiểm tra không rỗng).
-   - Nhập giá thuê (kiểm tra là số và `> 0`).
-   - Nhập tình trạng (`0` hoặc `1`).
-   - Thêm vào `ds` bằng `ds.push_back(p)`.
-2. `hienThiTatCa(ds)` (Dòng 106 - 116):
-   - Nếu `ds.empty()` thì thông báo trống; ngược lại in tiêu đề và toàn bộ danh sách.
-3. `timKiemTheoMa(ds)` (Dòng 119 - 138):
-   - Nhập mã cần tìm, duyệt `ds` để so sánh `p.maPhong == ma`. Nếu thấy thì in thông tin phòng đó, không thấy thì báo không tìm thấy.
-4. `hienThiGiaCaoNhat(ds)` (Dòng 141 - 161):
-   - Tìm `maxGia` trong danh sách, sau đó in tất cả các phòng có `giaThue == maxGia` (xử lý được trường hợp nhiều phòng cùng có giá cao nhất).
-5. `hienThiGiaThapNhat(ds)` (Dòng 164 - 184):
-   - Tìm `minGia` trong danh sách, sau đó in tất cả các phòng có `giaThue == minGia`.
+### 2.4. Hàm kiểm tra trùng mã `tonTaiMaPhong`
+```cpp
+bool tonTaiMaPhong(Phong ds[], int n, string ma) {
+    for (int i = 0; i < n; i++) {
+        if (ds[i].maPhong == ma) {
+            return true;
+        }
+    }
+    return false;
+}
+```
+- `bool`: Hàm trả về `true` (đúng) hoặc `false` (sai).
+- `Phong ds[]`: Mảng chứa danh sách các phòng.
+- `int n`: Số lượng phòng hiện có trong mảng.
+- `string ma`: Chuỗi mã phòng cần kiểm tra.
+- `for (int i = 0; i < n; i++)`: Vòng lặp duyệt từng phòng từ vị trí `0` đến `n - 1`.
+- `if (ds[i].maPhong == ma) return true;`: Nếu mã phòng thứ `i` trùng với `ma` thì lập tức trả về `true` (đã tồn tại).
+- `return false;`: Duyệt hết mảng không thấy trùng thì trả về `false`.
 
-### 2.5. Hàm `main()` (Dòng 186 - 228)
-- Khởi tạo `vector<Phong> danhSachPhong`.
-- Dùng vòng lặp `do ... while (luaChon != 0)` để hiển thị menu liên tục cho đến khi người dùng chọn `0` để thoát.
-- Kiểm tra nhập `luaChon` hợp lệ bằng `if (!(cin >> luaChon))` và điều hướng bằng `switch (luaChon)`.
+### 2.5. Hàm in tiêu đề và in 1 phòng
+```cpp
+void inTieuDeBang() {
+    cout << left
+         << setw(12) << "Ma phong"
+         << setw(16) << "Loai phong"
+         << setw(18) << "Gia thue (VND)"
+         << setw(18) << "Tinh trang" << '\n';
+    cout << string(64, '-') << '\n';
+}
+```
+- `left`: Căn lề trái cho các cột.
+- `setw(12)`: Đặt độ rộng cố định là 12 ký tự cho cột tiếp theo, giúp các cột thẳng hàng.
+- `string(64, '-')`: Tạo một chuỗi gồm 64 dấu gạch ngang `-` để làm đường kẻ phân cách.
+- `fixed << setprecision(0) << p.giaThue`: In số thực ở dạng số bình thường (không hiện dạng khoa học `1.5e+06`) và `0` chữ số thập phân.
+- `if (p.dangDuocThue == true) ... else ...`: Kiểm tra nếu `dangDuocThue` là `true` thì gán chữ `"Dang duoc thue"`, ngược lại (`false`) thì gán `"Dang trong"`.
+
+### 2.6. Chức năng 1: Thêm phòng mới `themPhong(Phong ds[], int& n)`
+- `int& n`: Dấu `&` (tham chiếu) cực kỳ quan trọng — khi hàm tăng `n++`, giá trị `soLuong` ở hàm `main()` cũng tăng theo.
+- `if (n >= MAX_PHONG) { ... return; }`: Nếu mảng đã đủ 100 phòng thì báo đầy và thoát hàm ngay.
+- `while (true) { ... }`: Vòng lặp vô tận dùng để ép người dùng nhập đúng; chỉ khi nào nhập hợp lệ mới gọi `break;` để thoát vòng lặp.
+- `getline(cin, p.maPhong);`: Đọc cả dòng chữ (kể cả dấu cách) từ bàn phím vào `p.maPhong`.
+- `if (p.maPhong.empty())`: Kiểm tra xem người dùng có bấm Enter bỏ trống không.
+- `if (cin >> p.giaThue && p.giaThue > 0)`: Vừa đọc số vào `p.giaThue`, vừa kiểm tra xem đọc có thành công không (không nhập chữ) VÀ giá phải lớn hơn `0`.
+- `ds[n] = p; n++;`: Lưu phòng mới `p` vào vị trí cuối cùng hiện tại của mảng (`ds[n]`), sau đó tăng tổng số lượng `n` lên 1.
+
+### 2.7. Chức năng 2: Hiển thị tất cả `hienThiTatCa(Phong ds[], int n)`
+- `if (n == 0) { ... return; }`: Nếu chưa có phòng nào (`n == 0`) thì thông báo trống và kết thúc hàm.
+- Ngược lại, gọi `inTieuDeBang()` rồi dùng `for (int i = 0; i < n; i++)` gọi `inMotPhong(ds[i])` cho từng phòng.
+
+### 2.8. Chức năng 3: Tìm kiếm theo mã `timKiemTheoMa(Phong ds[], int n)`
+- Nhập `ma` cần tìm bằng `getline(cin, ma);`.
+- Duyệt `for (int i = 0; i < n; i++)`, nếu `ds[i].maPhong == ma` thì in tiêu đề, in phòng `ds[i]` rồi `return;` thoát hàm luôn.
+- Nếu chạy hết vòng lặp mà không `return`, nghĩa là không tìm thấy, in thông báo không tìm thấy.
+
+### 2.9. Chức năng 4 & 5: Tìm giá cao nhất / thấp nhất
+- Gán tạm `double maxGia = ds[0].giaThue;` (coi phòng đầu tiên có giá cao nhất).
+- Duyệt từ `i = 1` đến `n - 1`: nếu thấy `ds[i].giaThue > maxGia` thì cập nhật `maxGia = ds[i].giaThue;`.
+- Sau khi có `maxGia`, duyệt lại mảng từ `0` đến `n - 1`, phòng nào có `ds[i].giaThue == maxGia` thì in ra (cách này in được hết nếu có nhiều phòng cùng giá cao nhất).
+- Hàm `hienThiGiaThapNhat` làm tương tự, chỉ đổi dấu `>` thành `<`.
+
+### 2.10. Hàm `main()`
+- `Phong danhSachPhong[MAX_PHONG];`: Tạo mảng chứa tối đa 100 phòng.
+- `int soLuong = 0;`: Ban đầu chưa có phòng nào nên `soLuong = 0`.
+- `do { ... } while (luaChon != 0);`: Vòng lặp `do-while` luôn chạy ít nhất 1 lần để hiện menu, lặp lại liên tục cho đến khi người dùng nhập `0`.
+- `if (!(cin >> luaChon))`: Nếu người dùng nhập chữ thay vì số, `cin >> luaChon` trả về `false`, dấu `!` biến thành `true` để vào báo lỗi, gọi `xoaBoNhoDem()`, gán `luaChon = -1` rồi `continue;` quay lại đầu vòng lặp.
+- `switch (luaChon) { case 1: ... break; ... }`: Rẽ nhánh theo số người dùng chọn (`1` đến `5` hoặc `0`), nếu nhập số khác thì rơi vào `default:`.
 
 ---
 
